@@ -19,8 +19,10 @@ def submit_issue(user, asset_id, title, description, severity):
 
     if not title or not title.strip():
         raise ValidationError("Title is required.")
-        title = title.strip()
-        description = description.strip()
+    title = title.strip()
+    if not description or not description.strip():
+         raise ValidationError("Description is required.")
+    description = description.strip()
 
     if not description or not description.strip():
         raise ValidationError("Description is required.")

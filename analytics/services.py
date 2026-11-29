@@ -1,3 +1,4 @@
+
 from datetime import timedelta
 
 from django.db.models import Count, Q
@@ -8,69 +9,71 @@ from assignments.models import Assignment
 from maintenance.models import Resolution
 
 
-def get_dashboard_summary():
+def get_issues_queryset(department=None):
+    issues = IssueReport.objects.all()
 
-    total_issues = IssueReport.objects.count()
+    if department is not None:
+        issues = issues.filter(asset__department=department)
 
-    pending = IssueReport.objects.filter(
-        status=IssueReport.Status.PENDING
-    ).count()
+    return issues
 
-    in_progress = IssueReport.objects.filter(
-        status=IssueReport.Status.IN_PROGRESS
-    ).count()
 
-    resolved = IssueReport.objects.filter(
-        status=IssueReport.Status.RESOLVED
-    ).count()
-
-    rejected = IssueReport.objects.filter(
-        status=IssueReport.Status.REJECTED
-    ).count()
-
-    assigned = IssueReport.objects.filter(
-    status=IssueReport.Status.ASSIGNED
-    ).count()   
+def get_dashboard_summary(department=None):
+    issues = get_issues_queryset(department)
 
     return {
-        "total_issues": total_issues,
-        "pending": pending,
-        "in_progress": in_progress,
-        "resolved": resolved,
-        "rejected": rejected,
-        "assigned": assigned,
-        
+        "total_issues": issues.count(),
+        "pending": issues.filter(
+            status=IssueReport.Status.PENDING
+        ).count(),
+        "in_progress": issues.filter(
+            status=IssueReport.Status.IN_PROGRESS
+        ).count(),
+        "resolved": issues.filter(
+            status=IssueReport.Status.RESOLVED
+        ).count(),
+        "rejected": issues.filter(
+            status=IssueReport.Status.REJECTED
+        ).count(),
+        "assigned": issues.filter(
+            status=IssueReport.Status.ASSIGNED
+        ).count(),
     }
 
 
-def get_issues_by_status():
-
-    return IssueReport.objects.values("status").annotate(
+def get_issues_by_status(department=None):
+    return get_issues_queryset(department).values(
+        "status"
+    ).annotate(
         total=Count("id")
     ).order_by("status")
 
 
-def get_issues_by_severity():
-
-    return IssueReport.objects.values("severity").annotate(
+def get_issues_by_severity(department=None):
+    return get_issues_queryset(department).values(
+        "severity"
+    ).annotate(
         total=Count("id")
     ).order_by("severity")
 
 
-def get_reports_by_department():
-
-    return IssueReport.objects.values(
+def get_reports_by_department(department=None):
+    return get_issues_queryset(department).values(
         "asset__department__name"
     ).annotate(
         total=Count("id")
     ).order_by("-total")
 
 
-def get_technician_workload():
+def get_technician_workload(department=None):
+    assignments = Assignment.objects.filter(is_current=True)
 
-    return Assignment.objects.filter(
-        is_current=True
-    ).values(
+    if department is not None:
+        assignments = assignments.filter(
+            issue__asset__department=department
+        )
+
+    return assignments.values(
         "technician__username"
     ).annotate(
         assigned_issues=Count(
@@ -85,9 +88,13 @@ def get_technician_workload():
     ).order_by("-assigned_issues")
 
 
-def get_average_resolution_time():
-
+def get_average_resolution_time(department=None):
     resolutions = Resolution.objects.select_related("issue")
+
+    if department is not None:
+        resolutions = resolutions.filter(
+            issue__asset__department=department
+        )
 
     durations = [
         resolution.resolved_at - resolution.issue.created_at
@@ -100,8 +107,7 @@ def get_average_resolution_time():
     return sum(durations, timedelta()) / len(durations)
 
 
-def get_overdue_issue_count():
-
+def get_overdue_issue_count(department=None):
     cutoff_time = timezone.now() - timedelta(days=7)
 
     open_statuses = [
@@ -111,9 +117,14 @@ def get_overdue_issue_count():
         IssueReport.Status.IN_PROGRESS
     ]
 
-    return IssueReport.objects.filter(
+    issues = get_issues_queryset(department)
+
+    return issues.filter(
         status__in=open_statuses
     ).filter(
         Q(last_action_at__lte=cutoff_time) |
-        Q(last_action_at__isnull=True, created_at__lte=cutoff_time)
+        Q(
+            last_action_at__isnull=True,
+            created_at__lte=cutoff_time
+        )
     ).count()

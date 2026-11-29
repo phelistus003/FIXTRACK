@@ -47,10 +47,10 @@ def record_maintenance_activity(issue_id, technician, action_taken):
 
     issue.status = IssueReport.Status.IN_PROGRESS
     issue.last_action_at = timezone.now()
-    update_asset_status(issue.asset)
 
     issue.save(update_fields=["status", "last_action_at", "updated_at"])
 
+    update_asset_status(issue.asset)
     return activity
 
 
@@ -87,12 +87,12 @@ def resolve_issue(issue_id, technician, summary):
     )
 
     issue.status = IssueReport.Status.RESOLVED
-    issue.asset.status = issue.asset.Status.ACTIVE
-   # issue.asset.save(update_fields=["status"])
-    #issue.last_action_at = timezone.now()
-    update_asset_status(issue.asset)
+    issue.last_action_at = timezone.now()
 
     issue.save(update_fields=["status", "last_action_at", "updated_at"])
+
+    update_asset_status(issue.asset)
+
     notify_resolution(issue)
 
     return resolution
