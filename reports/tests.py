@@ -15,6 +15,7 @@ class SubmitIssueTests(TestCase):
     def setUp(self):
         self.department = Department.objects.create(
             name="ICT"
+            
         )
 
         self.category = Category.objects.create(

@@ -17,6 +17,8 @@ from .views import (
     ReassignTechnicianView,
     RecordMaintenanceActivityView,
     ResolveIssueView,
+    UserProfileView,
+    TechnicianListView,
 )
 from .views import (
     # your existing views...
@@ -32,6 +34,7 @@ urlpatterns = [
     path("maintenance/", MaintenanceActivityListView.as_view(), name="maintenance"),
     path("resolutions/", ResolutionListView.as_view(), name="resolutions"),
     path("notifications/", NotificationListView.as_view(), name="notifications"),
+    path("profile/", UserProfileView.as_view(), name="profile"),
     path(
     "reports/<int:pk>/approve/",
     ApproveIssueView.as_view(),
@@ -69,4 +72,10 @@ urlpatterns = [
     MarkNotificationReadView.as_view(),
     name="mark-notification-read",
 ),
+path(
+    "technicians/",
+    TechnicianListView.as_view(),
+    name="technicians"
+),
+
 ]

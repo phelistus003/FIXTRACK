@@ -13,7 +13,7 @@ from django.shortcuts import get_object_or_404
 from assets.models import Department, Category, Asset
 from rest_framework.permissions import IsAuthenticated
 from reports.models import IssueReport
-from .serializers import IssueReportSerializer
+from .serializers import IssueReportSerializer, UserSerializer
 from assignments.models import Assignment
 from .serializers import AssignmentSerializer
 from maintenance.models import MaintenanceActivity, Resolution
@@ -412,3 +412,31 @@ class MarkNotificationReadView(APIView):
             NotificationSerializer(notification).data,
             status=status.HTTP_200_OK
         )
+
+class UserProfileView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        serializer = UserSerializer(request.user)
+        return Response(serializer.data)
+
+
+class TechnicianListView(generics.ListAPIView):
+    serializer_class = UserSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        user = self.request.user
+
+        if user.role == User.Role.ADMINISTRATOR:
+            return User.objects.filter(
+                role=User.Role.TECHNICIAN
+            )
+
+        if user.role == User.Role.SUPERVISOR:
+            return User.objects.filter(
+                role=User.Role.TECHNICIAN,
+                department=user.department
+            )
+
+        return User.objects.none()
