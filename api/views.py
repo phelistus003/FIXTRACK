@@ -28,6 +28,9 @@ from assignments.models import Assignment
 from assignments.services import assign_technician, reassign_technician
 from api.serializers import AssignmentSerializer
 from django.core.exceptions import ValidationError
+from rest_framework.permissions import AllowAny
+from accounts.serializers import RegisterSerializer
+from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 
 
 
@@ -47,6 +50,9 @@ from .serializers import (
     CategorySerializer,
     AssetSerializer,
 )
+class RegisterView(generics.CreateAPIView):
+    serializer_class = RegisterSerializer
+    permission_classes = [AllowAny]
 
 
 class DepartmentListView(generics.ListAPIView):
@@ -69,6 +75,7 @@ class AssetListView(generics.ListAPIView):
 
     serializer_class = AssetSerializer
     permission_classes = [IsAuthenticatedOrReadOnly]
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
 
 
 class IssueReportListCreateView(generics.ListCreateAPIView):
@@ -103,6 +110,9 @@ class IssueReportListCreateView(generics.ListCreateAPIView):
 
     def perform_create(self, serializer):
         from reports.services import submit_issue
+        from reports.models import IssueImage
+
+        images = serializer.validated_data.get("image_uploads", [])
 
         issue = submit_issue(
             user=self.request.user,
@@ -110,6 +120,15 @@ class IssueReportListCreateView(generics.ListCreateAPIView):
             title=serializer.validated_data["title"],
             description=serializer.validated_data["description"],
             severity=serializer.validated_data["severity"],
+            building=serializer.validated_data.get("building", ""),
+            room=serializer.validated_data.get("room", ""),
+            location_details=serializer.validated_data.get("location_details", ""),
+            )
+        for image in images:
+
+            IssueImage.objects.create(
+            issue=issue,
+            image=image
         )
 
         self.created_issue = issue
@@ -440,3 +459,7 @@ class TechnicianListView(generics.ListAPIView):
             )
 
         return User.objects.none()
+
+    class RegisterView(generics.CreateAPIView):
+        serializer_class = RegisterSerializer
+        permission_classes = [AllowAny]

@@ -1,7 +1,4 @@
 
-
-# Create your models here.
-
 from django.db import models
 from django.contrib.auth.models import AbstractUser
 
@@ -13,6 +10,13 @@ class User(AbstractUser):
         SUPERVISOR = "SUPERVISOR", "Supervisor"
         TECHNICIAN = "TECHNICIAN", "Technician"
         ADMINISTRATOR = "ADMINISTRATOR", "Administrator"
+
+    admission_number = models.CharField(
+        max_length=30,
+        unique=True,
+        null=True,
+        blank=True
+    )
 
     role = models.CharField(
         max_length=20,

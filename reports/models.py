@@ -32,6 +32,20 @@ class IssueReport(models.Model):
     title = models.CharField(max_length=200)
     description = models.TextField()
 
+    building = models.CharField(
+    max_length=150,
+    blank=True
+)
+
+    room = models.CharField(
+    max_length=100,
+    blank=True
+)
+
+    location_details = models.TextField(
+    blank=True
+)
+
     severity = models.CharField(
         max_length=20,
         choices=Severity.choices,
@@ -49,3 +63,17 @@ class IssueReport(models.Model):
     last_action_at = models.DateTimeField(null=True, blank=True)
     def __str__(self):
         return self.title
+
+
+class IssueImage(models.Model):
+    issue = models.ForeignKey(
+        IssueReport,
+        on_delete=models.CASCADE,
+        related_name="images"
+    )
+
+    image = models.ImageField(upload_to="issue_images/")
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Image for {self.issue.title}"

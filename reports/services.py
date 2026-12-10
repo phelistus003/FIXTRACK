@@ -7,8 +7,16 @@ from accounts.models import User
 from notifications.services import notify_reporter
 
 
-def submit_issue(user, asset_id, title, description, severity):
-
+def submit_issue(
+    user,
+    asset_id,
+    title,
+    description,
+    severity,
+    building="",
+    room="",
+    location_details=""
+):
     try:
         asset = Asset.objects.get(pk=asset_id)
     except Asset.DoesNotExist:
@@ -31,12 +39,15 @@ def submit_issue(user, asset_id, title, description, severity):
         raise ValidationError("Invalid issue severity.")
 
     issue = IssueReport.objects.create(
-        asset=asset,
-        reporter=user,
-        title=title,
-        description=description,
-        severity=severity
-    )
+    asset=asset,
+    reporter=user,
+    title=title,
+    description=description,
+    severity=severity,
+    building=building.strip(),
+    room=room.strip(),
+    location_details=location_details.strip()
+)
 
     return issue
 

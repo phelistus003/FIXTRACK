@@ -19,6 +19,7 @@ from .views import (
     ResolveIssueView,
     UserProfileView,
     TechnicianListView,
+    RegisterView,
 )
 from .views import (
     # your existing views...
@@ -26,6 +27,7 @@ from .views import (
 )
 
 urlpatterns = [
+    path("register/", RegisterView.as_view(), name="register"),
     path("departments/", DepartmentListView.as_view(), name="departments"),
     path("categories/", CategoryListView.as_view(), name="categories"),
     path("assets/", AssetListView.as_view(), name="assets"),
