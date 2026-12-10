@@ -14,6 +14,7 @@ from assets.models import Department, Category, Asset
 from rest_framework.permissions import IsAuthenticated
 from reports.models import IssueReport
 from .serializers import IssueReportSerializer, UserSerializer
+
 from assignments.models import Assignment
 from .serializers import AssignmentSerializer
 from maintenance.models import MaintenanceActivity, Resolution
@@ -31,6 +32,7 @@ from django.core.exceptions import ValidationError
 from rest_framework.permissions import AllowAny
 from accounts.serializers import RegisterSerializer
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
+#from .serializers import IssueReportSerializer, UserSerializer
 
 
 
@@ -460,6 +462,8 @@ class TechnicianListView(generics.ListAPIView):
 
         return User.objects.none()
 
-    class RegisterView(generics.CreateAPIView):
-        serializer_class = RegisterSerializer
-        permission_classes = [AllowAny]
+class RegisterView(generics.CreateAPIView):
+    serializer_class = RegisterSerializer
+    permission_classes = [AllowAny]
+
+

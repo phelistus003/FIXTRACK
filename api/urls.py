@@ -20,6 +20,7 @@ from .views import (
     UserProfileView,
     TechnicianListView,
     RegisterView,
+    #StaffUserListCreateView,
 )
 from .views import (
     # your existing views...
@@ -79,5 +80,7 @@ path(
     TechnicianListView.as_view(),
     name="technicians"
 ),
+
+
 
 ]

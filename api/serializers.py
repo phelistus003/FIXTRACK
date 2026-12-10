@@ -50,6 +50,10 @@ class UserSerializer(serializers.ModelSerializer):
         )
         read_only_fields = ("id", "role")
 
+
+    
+      
+           
 ##class IssueReportSerializer(serializers.ModelSerializer):
 
     ##class Meta:
