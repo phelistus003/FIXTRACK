@@ -99,6 +99,10 @@ WSGI_APPLICATION = 'config.wsgi.application'
 
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
+DATABASE_URL = os.environ.get("DATABASE_URL")
+
+if not DATABASE_URL and not DEBUG:
+    raise ValueError("DATABASE_URL must be configured in production.")
 
 
 DATABASES = {
